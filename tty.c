@@ -34,22 +34,27 @@
  * - ^G during completion must revert to selection
  */
 #include <sys/types.h>
-#include <sys/ioctl.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
-#include <poll.h>
 #include <signal.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#ifndef _WIN32
+#include <sys/ioctl.h>
+#include <poll.h>
 #include <termios.h>
 #include <unistd.h>
+#endif
 
 #include "tty.h"
 #include "utils.h"
+#ifdef _WIN32
+#include "win32.h"
+#endif
 
 #define EL_MODE_EDIT		0
 #define EL_MODE_SEARCH		1
@@ -283,7 +288,7 @@ el_replace(size_t start, size_t end, char *text, size_t textsize)
 		}
 	} else if (off < 0) {
 		i = el_used;
-		while (i > end) {
+		while ((unsigned)i > end) {
 			i--;
 			el_buf[i - off] = el_buf[i];
 		}
@@ -293,7 +298,7 @@ el_replace(size_t start, size_t end, char *text, size_t textsize)
 	/*
 	 * copy text into hole
 	 */
-	for (i = 0; i < textsize; i++)
+	for (i = 0; (unsigned)i < textsize; i++)
 		el_buf[start + i] = text[i];
 
 	end = start + textsize;
@@ -394,7 +399,7 @@ compl_end(void)
 void
 compl_next(void)
 {
-	unsigned int max;
+	int max;
 
 	if (textbuf_findline(&el_compl,
 		el_buf + el_selstart, el_curs - el_selstart,
@@ -413,7 +418,7 @@ compl_next(void)
 void
 compl_start(void)
 {
-	unsigned int min, max, off, i;
+	int min, max, off, i;
 	struct textline *n;
 
 	el_ops->oncompl(el_arg, el_buf, el_curs, el_used, &el_selstart, &el_selend);
@@ -510,7 +515,7 @@ el_onkey(void *arg, int key)
 {
 	char text[4];
 	int endpos;
-	size_t max;
+	int max;
 
 	if (key == 0) {
 		el_ops->onchar(el_arg, -1);
@@ -907,8 +912,11 @@ tty_oninput(unsigned int c)
 {
 	int key;
 
+#ifndef _WIN32
+	/* On Windows char are generally 8bits so no problem with utf-8 */
 	if (c >= 0x80)
 		return;
+#endif
 	for (;;) {
 		switch (tty_tstate) {
 		case TTY_TSTATE_ANY:
@@ -918,6 +926,9 @@ tty_oninput(unsigned int c)
 					key = TTY_KEY_TAB;
 					break;
 				case 0x0a:
+#ifdef _WIN32
+				case 0x0d:
+#endif
 					key = TTY_KEY_ENTER;
 					break;
 				case 0x08:
@@ -1028,7 +1039,11 @@ tty_winch(void)
 
 	if (!tty_initialized)
 		return;
+#ifdef _WIN32
+	if (get_terminal_size(tty_tattr.hOut, &ws) != -1) {
+#else
 	if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) != -1) {
+#endif
 		tty_twidth = ws.ws_col;
 		if (tty_twidth <= 0)
 			tty_twidth = 80;
@@ -1054,10 +1069,27 @@ tty_reset(void)
 	if (!tty_initialized)
 		return;
 	tio = tty_tattr;
+#ifdef _WIN32
+	DWORD enabled;
+	DWORD disabled;
+	/*
+	 * Firstly set stdin and stdout to binary mode
+	 */
+	setmode(STDIN_FILENO, O_BINARY);
+	setmode(STDOUT_FILENO, O_BINARY);
+	enabled = ENABLE_VIRTUAL_TERMINAL_PROCESSING | DISABLE_NEWLINE_AUTO_RETURN;
+	tio.dwOutMode |= enabled;
+	enabled = ENABLE_VIRTUAL_TERMINAL_INPUT;
+	disabled = ENABLE_ECHO_INPUT | ENABLE_LINE_INPUT | ENABLE_MOUSE_INPUT |
+		   ENABLE_WINDOW_INPUT | ENABLE_EXTENDED_FLAGS | ENABLE_PROCESSED_INPUT;
+	tio.dwInMode |= enabled;
+	tio.dwInMode &= ~disabled;
+#else
 	tio.c_lflag &= ~(ICANON | IXON | IXOFF /* | ISIG*/);
 	tio.c_lflag &= ~ECHO;
 	tio.c_cc[VMIN] = 1;
 	tio.c_cc[VTIME] = 0;
+#endif
 	if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &tio) < 0)
 		log_perror("tcsetattr");
 	tty_winch();
@@ -1159,7 +1191,12 @@ tty_tclrscr(void)
 int
 tty_pollfd(struct pollfd *pfds)
 {
+#ifdef _WIN32
+	pfds->h = tty_tattr.hIn;
+	pfds->t = HT_CONSOLE;
+#else
 	pfds->fd = STDIN_FILENO;
+#endif
 	pfds->events = POLLIN;
 	pfds->revents = 0;
 	return 1;
@@ -1169,7 +1206,7 @@ int
 tty_revents(struct pollfd *pfds)
 {
 	char buf[1024];
-	ssize_t i, n;
+	int i, n;
 
 	if (pfds[0].revents & POLLIN) {
 		n = read(STDIN_FILENO, buf, sizeof(buf));

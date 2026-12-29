@@ -107,6 +107,7 @@ struct mididev {
 	 * device settings
 	 */
 	unsigned unit;			/* index in the mididev table */
+	char    *path;			/* Physical path to the associated midi device, eg. "/dev/rmidi3" */
 	unsigned ticrate, ticdelta;	/* tick rate (default 96) */
 	unsigned sendclk;		/* send MIDI clock */
 	unsigned sendmmc;		/* send MMC start/stop/relocate */
@@ -156,6 +157,7 @@ extern struct mididev *mididev_byunit[];
 struct mididev *raw_new(char *, unsigned);
 struct mididev *alsa_new(char *, unsigned);
 struct mididev *sndio_new(char *, unsigned);
+struct mididev *winmm_new(char *, unsigned);
 
 void mididev_listinit(void);
 void mididev_listdone(void);
