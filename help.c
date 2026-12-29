@@ -956,6 +956,9 @@ struct help help_list[] = {
 	"    pool - show pool usage on exit\n"
 	"    song - show start/stop events\n"
 	"    timo - show timer internal errors\n"
+#ifdef USE_WINMM
+	"    winmm - show Windows Multimedia internal messages\n"
+#endif
 	"    mem - show memory usage"},
 
 	{"version",

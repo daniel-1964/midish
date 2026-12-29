@@ -112,11 +112,10 @@ norm_stop(void)
 void
 norm_shut(void)
 {
-	struct state *s, *snext;
+	struct state *s;
 	struct ev ca;
 
 	for (s = norm_slist.first; s != NULL; s = s->next) {
-		snext = s->next;
 		if (!(s->tag & TAG_PASS))
 			continue;
 		if (state_cancel(s, &ca)) {

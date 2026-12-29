@@ -666,6 +666,8 @@ mididev_attach(unsigned unit, char *path, unsigned mode)
 	dev = sndio_new(path, mode);
 #elif defined(USE_ALSA)
 	dev = alsa_new(path, mode);
+#elif defined(USE_WINMM)
+	dev = winmm_new(path, mode);
 #else
 	dev = raw_new(path, mode);
 #endif

@@ -26,9 +26,11 @@
 #ifdef __APPLE__
 #include <mach/mach_time.h>
 #endif
+#ifndef _WIN32
 #include <fcntl.h>
 #include <unistd.h>
 #include <poll.h>
+#endif
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -45,6 +47,15 @@
 #include "exec.h"
 #include "tty.h"
 #include "utils.h"
+#ifdef _WIN32
+#include "win32.h"
+#endif
+
+#ifdef _WIN32
+#define DIR_SEP '\\'
+#else
+#define DIR_SEP '/'
+#endif
 
 #define TIMER_USEC	1000
 
@@ -82,6 +93,8 @@ clock_gettime(int which, struct timespec *ts)
 }
 #endif
 
+#ifndef _WIN32
+
 /*
  * handler for SIGALRM, invoked periodically
  */
@@ -103,14 +116,19 @@ mdep_sigcont(int s)
 	cont_flag = 1;
 }
 
+#endif
+
 /*
  * start the mux, must be called just after devices are opened
  */
 void
 mux_mdep_open(void)
 {
+#ifndef _WIN32
 	static struct sigaction sa;
+#endif
 	struct itimerval it;
+#ifndef _WIN32
 	sigset_t set;
 
 	sigemptyset(&set);
@@ -119,10 +137,12 @@ mux_mdep_open(void)
 		log_perror("mux_mdep_open: sigprocmask");
 		exit(1);
 	}
+#endif
 	if (clock_gettime(CLOCK_MONOTONIC, &ts_last) < 0) {
 		log_perror("mux_mdep_open: clock_gettime");
 		exit(1);
 	}
+#ifndef _WIN32
         sa.sa_flags = SA_RESTART;
         sa.sa_handler = mdep_sigalrm;
         sigfillset(&sa.sa_mask);
@@ -130,6 +150,7 @@ mux_mdep_open(void)
 		log_perror("mux_mdep_open: sigaction");
 		exit(1);
 	}
+#endif
 	it.it_interval.tv_sec = 0;
 	it.it_interval.tv_usec = TIMER_USEC;
 	it.it_value.tv_sec = 0;
@@ -179,7 +200,12 @@ mux_mdep_wait(int docons)
 		if (cons_isatty)
 			nfds += tty_pollfd(tty_pfds);
 		else {
+#ifdef _WIN32
+			tty_pfds->h = (HANDLE)_get_osfhandle(STDIN_FILENO);
+			tty_pfds->t = HT_FILE;
+#else
 			tty_pfds->fd = STDIN_FILENO;
+#endif
 			tty_pfds->events = POLLIN;
 			nfds++;
 		}
@@ -348,11 +374,14 @@ cons_mdep_sigint(int s)
 void
 cons_init(struct el_ops *el_ops, void *el_arg)
 {
+#ifndef _WIN32
 	struct sigaction sa;
+#endif
 
 	cons_eof = 0;
 	cons_quit = 0;
 
+#ifndef _WIN32
 	sigfillset(&sa.sa_mask);
 	sa.sa_flags = SA_RESTART;
 	sa.sa_handler = cons_mdep_sigint;
@@ -370,6 +399,12 @@ cons_init(struct el_ops *el_ops, void *el_arg)
 		log_perror("cons_mdep_init: sigaction(cont) failed");
 		exit(1);
 	}
+#else
+	if (set_sigint_handler() <  0) {
+		log_perror("cons_mdep_init: sigaction(int)");
+		exit(1);
+	}
+#endif
 	if (!user_flag_batch && !user_flag_verb && tty_init()) {
 		cons_isatty = 1;
 		el_init(el_ops, el_arg);
@@ -382,12 +417,15 @@ cons_init(struct el_ops *el_ops, void *el_arg)
 void
 cons_done(void)
 {
+#ifndef _WIN32
 	struct sigaction sa;
+#endif
 
 	if (cons_isatty) {
 		el_done();
 		tty_done();
 	}
+#ifndef _WIN32
 	sigfillset(&sa.sa_mask);
 	sa.sa_flags = SA_RESTART;
 	sa.sa_handler = SIG_DFL;
@@ -403,6 +441,12 @@ cons_done(void)
 		log_perror("cons_mdep_done: sigaction(cont)");
 		exit(1);
 	}
+#else
+	if (unset_sigint_handler() < 0) {
+		log_perror("cons_mdep_done: sigaction(int)");
+		exit(1);
+	}
+#endif
 }
 
 /*
@@ -417,6 +461,29 @@ exec_runrcfile(struct exec *o)
 	struct stat st;
 
 	home = getenv("HOME");
+#ifdef _WIN32
+	if (home == NULL) {
+		home = getenv("USERPROFILE");
+	}
+	if (home != NULL) {
+		snprintf(name, PATH_MAX, "%s" "\\" "." RC_NAME, home);
+		if (stat(name, &st) == 0) {
+			return exec_runfile(o, name);
+		}
+	}
+	strcpy(name, _pgmptr);
+	char *ptr = strrchr(name, '\\');
+	if (ptr == NULL) {
+		ptr = name + strlen(name);
+		*ptr++ = '\\';
+	} else {
+		ptr++;
+	}
+	strcpy(ptr, RC_NAME);
+	if (stat(name, &st) == 0) {
+		return exec_runfile(o, name);
+	}
+#else
 	if (home != NULL) {
 		snprintf(name, PATH_MAX, "%s" "/" "." RC_NAME, home);
 		if (stat(name, &st) == 0) {
@@ -426,6 +493,7 @@ exec_runrcfile(struct exec *o)
 	if (stat(RC_DIR "/" RC_NAME, &st) == 0) {
 		return exec_runfile(o, RC_DIR "/" RC_NAME);
 	}
+#endif
 	return 1;
 }
 
@@ -448,7 +516,11 @@ user_oncompl_path(char *text, int *rstart, int *rend)
 			str[1] = 0;
 			break;
 		}
-		if (text[start - 1] == '/') {
+		if ((text[start - 1] == '/')
+#ifdef _WIN32
+		    || (text[start - 1] == DIR_SEP)
+#endif
+		   ) {
 			dir_end = start;
 			len = dir_end - dir_start;
 			if (len >= PATH_MAX)
@@ -464,7 +536,7 @@ user_oncompl_path(char *text, int *rstart, int *rend)
 	if (dirp == NULL)
 		return;
 	path_len = strlen(str);
-	str[path_len++] = '/';
+	str[path_len++] = DIR_SEP;
 	while (1) {
 		dent = readdir(dirp);
 		if (dent == NULL)
@@ -481,7 +553,7 @@ user_oncompl_path(char *text, int *rstart, int *rend)
 		if (S_ISREG(sb.st_mode))
 			str[path_len + len++] = '"';
 		else if (S_ISDIR(sb.st_mode))
-			str[path_len + len++] = '/';
+			str[path_len + len++] = DIR_SEP;
 		else
 			continue;
 		str[path_len + len] = 0;

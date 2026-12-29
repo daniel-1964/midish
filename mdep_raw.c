@@ -15,18 +15,24 @@
  */
 #ifdef USE_RAW
 #include <sys/types.h>
-#include <unistd.h>
 #include <fcntl.h>
+#ifdef _WIN32
+#include <io.h>
+#else
+#include <unistd.h>
 #include <poll.h>
+#endif
 #include <stdio.h>
 #include "utils.h"
 #include "cons.h"
 #include "mididev.h"
 #include "str.h"
+#ifdef _WIN32
+#include "win32.h"
+#endif
 
 struct raw {
 	struct mididev mididev;		/* device stuff */
-	char *path;			/* eg. "/dev/rmidi3" */
 	int fd;				/* file desc. */
 };
 
@@ -61,7 +67,7 @@ raw_new(char *path, unsigned mode)
 	}
 	dev = xmalloc(sizeof(struct raw), "raw");
 	mididev_init(&dev->mididev, &raw_ops, mode);
-	dev->path = str_new(path);
+	dev->mididev.path = str_new(path);
 	return (struct mididev *)&dev->mididev;
 }
 
@@ -71,7 +77,7 @@ raw_del(struct mididev *addr)
 	struct raw *dev = (struct raw *)addr;
 
 	mididev_done(&dev->mididev);
-	str_delete(dev->path);
+	str_delete(dev->mididev.path);
 	xfree(dev);
 }
 
@@ -92,9 +98,12 @@ raw_open(struct mididev *addr)
 		panic();
 		mode = 0;
 	}
-	dev->fd = open(dev->path, mode, 0666);
+#ifdef _WIN32
+	mode |= O_BINARY;
+#endif
+	dev->fd = open(dev->mididev.path, mode, 0666);
 	if (dev->fd < 0) {
-		log_perror(dev->path);
+		log_perror(dev->mididev.path);
 		dev->mididev.eof = 1;
 		return;
 	}
@@ -119,7 +128,7 @@ raw_read(struct mididev *addr, unsigned char *buf, unsigned count)
 
 	res = read(dev->fd, buf, count);
 	if (res < 0) {
-		log_perror(dev->path);
+		log_perror(dev->mididev.path);
 		dev->mididev.eof = 1;
 		return 0;
 	}
@@ -134,7 +143,7 @@ raw_write(struct mididev *addr, unsigned char *buf, unsigned count)
 
 	res = write(dev->fd, buf, count);
 	if (res < 0) {
-		log_perror(dev->path);
+		log_perror(dev->mididev.path);
 		dev->mididev.eof = 1;
 		return 0;
 	}
@@ -152,7 +161,12 @@ raw_pollfd(struct mididev *addr, struct pollfd *pfd, int events)
 {
 	struct raw *dev = (struct raw *)addr;
 
+#ifdef _WIN32
+	pfd->h = (HANDLE)_get_osfhandle(dev->fd);
+	pfd->t = HT_FILE;
+#else
 	pfd->fd = dev->fd;
+#endif
 	pfd->events = events;
 	pfd->revents = 0;
 	return 1;

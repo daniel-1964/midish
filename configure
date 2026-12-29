@@ -6,6 +6,7 @@
 prefix=/usr/local		# where to install midish
 alsa=no				# do we want alsa support ?
 sndio=no			# do we want sndio support ?
+winmm=no			# do we want windows multimedia support ?
 progs=midish			# programs to build
 vars=				# variables definitions passed as-is
 bindir=				# path where to install binaries
@@ -18,6 +19,7 @@ rt_ldadd=			# extra -l's for posix real-time extensions
 readline_ldadd=-lreadline	# extra -l's for GNU readline(3)
 sndio_ldadd=			# extra -l's for sndio(7)
 alsa_ldadd=			# extra -l's for ALSA
+winmm_ldadd=			# extra -l's for winmm
 
 #
 # few OS-specific tweaks
@@ -30,6 +32,9 @@ case `uname` in
 	OpenBSD)
 		sndio=yes
 		readline_ldadd="$readline_ldadd -lncurses"
+		;;
+	CYGWIN*|MSYS*|MINGW*)
+		winmm=yes
 		;;
 esac
 
@@ -47,6 +52,8 @@ Usage: configure [options]
 --disable-alsa			disable alsa sequencer backend
 --enable-sndio			enable libsndio backend [$sndio]
 --disable-sndio			disable libsndio backend
+--enable-winmm			enable libwinmm backend [$winmm]
+--disable-winmm			disable libwinmm backend
 END
 }
 
@@ -83,6 +90,12 @@ for i; do
 	--disable-sndio)
 		sndio=no
 		shift;;
+	--enable-winmm)
+		winmm=yes
+		shift;;
+	--disable-winmm)
+		winmm=no
+		shift;;
 	CC=*|CFLAGS=*|LDFLAGS=*)
 		vars="$vars$i$nl"
 		shift;;
@@ -107,6 +120,9 @@ if [ $sndio = yes ]; then
 elif [ $alsa = yes ]; then
 	defs="$defs -DUSE_ALSA"
 	alsa_ldadd="-lasound"
+elif [ $winmm = yes ]; then
+	defs="$defs -DUSE_WINMM"
+	winmm_ldadd="-lwinmm"
 else
 	defs="$defs -DUSE_RAW"
 fi
@@ -122,6 +138,7 @@ sed \
 -e "s:@rt_ldadd@:$rt_ldadd:" \
 -e "s:@readline_ldadd@:$readline_ldadd:" \
 -e "s:@sndio_ldadd@:$sndio_ldadd:" \
+-e "s:@winmm_ldadd@:$winmm_ldadd:" \
 -e "s:@alsa_ldadd@:$alsa_ldadd:" \
 -e "s:@progs@:$progs:" \
 -e "s:@vars@:$vars:" \
@@ -137,6 +154,7 @@ echo "datadir.................. $datadir"
 echo "mandir................... $mandir"
 echo "alsa..................... $alsa"
 echo "sndio.................... $sndio"
+echo "winmm.................... $winmm"
 echo
 echo "Do \"make && make install\" to compile and install midish"
 echo

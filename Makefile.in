@@ -5,6 +5,7 @@ RT_LDADD = @rt_ldadd@
 READLINE_LDADD = @readline_ldadd@
 ALSA_LDADD = @alsa_ldadd@
 SNDIO_LDADD = @sndio_ldadd@
+WINMM_LDADD = @winmm_ldadd@
 
 #
 # extra -I, -L, and -D options
@@ -57,13 +58,14 @@ distclean:	clean
 
 MIDISH_OBJS = \
 builtin.o cons.o conv.o data.o ev.o exec.o filt.o frame.o help.o \
-main.o mdep.o mdep_raw.o mdep_alsa.o mdep_sndio.o metro.o mididev.o \
+main.o mdep.o mdep_raw.o mdep_alsa.o mdep_sndio.o mdep_winmm.o metro.o mididev.o \
 mixout.o mux.o name.o node.o norm.o parse.o pool.o saveload.o smf.o song.o \
-state.o str.o sysex.o textio.o timo.o track.o tty.o undo.o user.o utils.o
+state.o str.o sysex.o textio.o timo.o track.o tty.o undo.o user.o utils.o \
+win32.o
 
 midish:		${MIDISH_OBJS}
 		${CC} ${LDFLAGS} ${LIB} -o midish ${MIDISH_OBJS} \
-		${RT_LDADD} ${ALSA_LDADD} ${SNDIO_LDADD}
+		${RT_LDADD} ${ALSA_LDADD} ${SNDIO_LDADD} ${WINMM_LDADD}
 
 .c.o:
 		${CC} ${CFLAGS} ${INCLUDE} ${DEFS} -c $<
@@ -88,10 +90,11 @@ main.o:		main.c utils.h str.h cons.h tty.h ev.h defs.h mux.h \
 		track.h frame.h state.h song.h name.h filt.h sysex.h \
 		metro.h timo.h user.h mididev.h textio.h
 mdep.o:		mdep.c defs.h mux.h mididev.h cons.h tty.h user.h exec.h \
-		name.h str.h utils.h
+		name.h str.h utils.h win32.h
 mdep_alsa.o:	mdep_alsa.c utils.h mididev.h str.h
-mdep_raw.o:	mdep_raw.c utils.h cons.h tty.h mididev.h str.h
+mdep_raw.o:	mdep_raw.c utils.h cons.h tty.h mididev.h str.h win32.h
 mdep_sndio.o:	mdep_sndio.c utils.h cons.h tty.h mididev.h str.h
+mdep_winmm.o:	mdep_winmm.c utils.h cons.h tty.h mididev.h str.h win32.h
 metro.o:	metro.c utils.h mux.h metro.h ev.h defs.h timo.h song.h \
 		name.h str.h track.h frame.h state.h filt.h sysex.h
 mididev.o:	mididev.c utils.h defs.h mididev.h pool.h cons.h tty.h \
@@ -123,7 +126,7 @@ sysex.o:	sysex.c utils.h sysex.h defs.h pool.h
 textio.o:	textio.c utils.h textio.h cons.h tty.h
 timo.o:		timo.c utils.h timo.h
 track.o:	track.c utils.h pool.h track.h ev.h defs.h
-tty.o:		tty.c tty.h utils.h
+tty.o:		tty.c tty.h utils.h win32.h
 undo.o:		undo.c utils.h mididev.h mux.h track.h ev.h defs.h \
 		frame.h state.h filt.h song.h name.h str.h sysex.h \
 		metro.h timo.h cons.h tty.h mixout.h norm.h undo.h
@@ -132,3 +135,4 @@ user.o:		user.c utils.h defs.h node.h exec.h name.h str.h data.h \
 		ev.h song.h frame.h state.h filt.h sysex.h metro.h \
 		timo.h user.h builtin.h smf.h saveload.h
 utils.o:	utils.c utils.h tty.h
+win32.c:	win32.h

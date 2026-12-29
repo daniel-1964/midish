@@ -29,6 +29,12 @@
 #include "frame.h"
 #include "conv.h"
 
+#ifdef _WIN32
+#define BINARY "b"
+#else
+#define BINARY
+#endif
+
 #define MAXTRACKNAME 100
 
 char smftype_header[4] = { 'M', 'T', 'h', 'd' };
@@ -492,7 +498,7 @@ song_exportsmf(struct song *o, char *filename)
 	struct songsx *s;
 	unsigned ntrks, nchan, nsx, used;
 
-	if (!smf_open(&f, filename, "w")) {
+	if (!smf_open(&f, filename, "w" BINARY)) {
 		return 0;
 	}
 	ntrks = 0;
@@ -905,7 +911,7 @@ song_importsmf(char *filename)
 	char trackname[MAXTRACKNAME];
 	struct smf f;
 
-	if (!smf_open(&f, filename, "r")) {
+	if (!smf_open(&f, filename, "r" BINARY)) {
 		goto bad1;
 	}
 	if (!smf_getheader(&f, smftype_header)) {
@@ -970,7 +976,7 @@ syx_import(char *path, struct sysexlist *l, int unit)
 	struct sysex *sx = NULL;
 	int c;
 
-	f = fopen(path, "r");
+	f = fopen(path, "r" BINARY);
 	if (f == NULL) {
 		cons_errs(path, "failed to open file");
 		return 0;
@@ -1015,7 +1021,7 @@ syx_export(char *path, struct sysexlist *l)
 	struct chunk *c;
 	ssize_t n;
 
-	f = fopen(path, "w");
+	f = fopen(path, "w" BINARY);
 	if (f == NULL) {
 		cons_errs(path, "failed to open file");
 		return 0;

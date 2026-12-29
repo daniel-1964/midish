@@ -270,7 +270,7 @@ A MIDI sound module and a MIDI keyboard
 <li>
 A POSIX unix-like operating system with "raw" MIDI support.
 Works on OpenBSD (its development platform)
-and Linux.
+Linux and Microsoft Windows 10+ using WinMM.
 
 <li>
 A ``C'' complier (gcc), the ``make'' utility, and other common
@@ -311,7 +311,8 @@ defaults.
 
 <p>
 On Linux systems it will use ALSA devices, on OpenBSD
-it will use sndio(7) devices and on other systems
+it will use sndio(7) devices, on Windows systems
+it will use WinMM and on other systems
 it will use raw MIDI devices.
 
 Binaries, scripts, examples and documentation will be installed
@@ -363,6 +364,20 @@ dnew 0 "rmidi/3" rw
 dnew 0 "midithru/0" rw
 dnew 0 "snd/0" rw
 </pre>
+
+on Windows, the following formats are accepted:
+<pre>
+dnew 0 "" wo
+dnew 0 "0" wo
+dnew 0 "Microsoft GS" wo
+dnew 0 "0" ro
+</pre>
+
+<b>Note:</b>
+
+Windows does not handle rw mode.
+You should open two devices, one for input and one for output
+and join the devices by the <a href="#func_fmap">fmap</a> function.
 
 see next section for details.
 </ol>
@@ -647,6 +662,40 @@ dnew 1 "rmidi/4" ro             # attach the keyboard as dev number 1
 </pre>
 
 <p>
+If you're using Windows, instead of /dev/rmidi3 and /dev/rmidi4,
+use the WinMM port number or names:
+
+<pre>
+dnew 0 "0" wo                                          # attach the module as dev number 0
+dnew 1 "1" ro                                          # attach the keyboard as dev number 1
+dnew 0 "Microsoft GS" wo                               # attach the module as "Microsoft GS MIDI Synth"
+dnew 1 "MIDISPORT 2x2 Anniversary In B" ro             # attach the keyboard as "MIDISPORT 2x2 Anniversary In B"
+dnew 1 "MIDISPORT" ro                                  # attach the keyboard as first MIDISPORT interface
+</pre>
+
+<b>Note:</b>
+
+<ul>
+
+<li>
+Windows does not handle rw mode. You should open two devices,
+one for input and another for output. Next you join the device
+with the <a href="#func_fmap">fmap</a> function.
+
+<li>
+To know the WinMM port number, open whatever other Windows MIDI software
+or open midish, set winmm debug flag and open a new device.
+
+<pre>
+send EOF character (control-D) to quit
+[0000:00]&gt; debug winmm 1                   # Set debug flag for midi devices
+[0000:00]&gt; dnew 0 "" wo                      # open a new device
+[0000:00]&gt;                                   # EOF (control-D) to quit
+</pre>
+
+</ul>
+
+<p>
 The following session shows how to record a simple
 track.  First, we define a filter named ``piano'' that routes any
 event from device 1, channel 0 (the keyboard input) to
@@ -695,6 +744,10 @@ consume events midish sends to it.
 <p>
 If you're using OpenBSD, then use sndio(7) port names (hardware ports,
 software MIDI thru boxes, aucat(1) control devices).
+
+<p>
+If you're using Windows then use WinMM port number
+or WinMM device names.
 
 <p>
 <b>Note:</b>
@@ -3914,6 +3967,40 @@ If ``nil'' is given instead of the path, then the port is not
 connected to any existing port; this allows other ALSA sequencer
 clients to subscribe to it and to provide events to midish or to
 consume events midish sends to it.
+
+<p>
+If midish is configured to use winmm (default on Windows) then
+``filename'' should contain the WinMM port number or names:
+
+<pre>
+dnew 0 "0" wo                                          # attach the module as dev number 0
+dnew 1 "1" ro                                          # attach the keyboard as dev number 1
+dnew 0 "Microsoft GS" wo                               # attach the module as "Microsoft GS MIDI Synth"
+dnew 1 "MIDISPORT 2x2 Anniversary In B" ro             # attach the keyboard as "MIDISPORT 2x2 Anniversary In B"
+dnew 1 "MIDISPORT" ro                                  # attach the keyboard as first MIDISPORT interface
+</pre>
+
+<b>Note:</b>
+
+<ul>
+
+<li>
+Windows does not handle rw mode. You should open two devices,
+one for input and another for output. Next you join the device
+with the <a href="#func_fmap">fmap</a> function.
+
+<li>
+To know the WinMM port number, open whatever other Windows MIDI software
+or open midish, set winmm debug flag and open a new device.
+
+<pre>
+send EOF character (control-D) to quit
+[0000:00]&gt; debug winmm 1                   # Set debug flag for midi devices
+[0000:00]&gt; dnew 0 "" wo                      # open a new device
+[0000:00]&gt;                                   # EOF (control-D) to quit
+</pre>
+
+</ul>
 
 <dt><a name="func_ddel">ddel devnum</a>
 
