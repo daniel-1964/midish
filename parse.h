@@ -63,7 +63,7 @@ struct parse {
 	unsigned base;
 	unsigned opindex;
 	unsigned used;
-	void (*tokcb)(void *, unsigned, unsigned long);
+	void (*tokcb)(void *, unsigned, size_t);
 	void *tokarg;
 	char buf[STRING_MAXSZ];
 	unsigned line, col;
@@ -81,14 +81,14 @@ struct parse {
 };
 
 void lex_init(struct parse *, char *,
-    void (*)(void *, unsigned, unsigned long), void *);
+    void (*)(void *, unsigned, size_t), void *);
 void lex_done(struct parse *);
 void lex_handle(struct parse *, int);
-void lex_toklog(unsigned, unsigned long);
+void lex_toklog(unsigned, size_t);
 
 void parse_init(struct parse *,
 	struct exec *, void (*)(struct exec *, struct node *));
 void parse_done(struct parse *);
-void parse_cb(void *, unsigned, unsigned long);
+void parse_cb(void *, unsigned, size_t);
 
 #endif /* !defined(MIDISH_PARSE_H) */

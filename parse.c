@@ -249,7 +249,7 @@ unsigned first_stmt[] =
 
 void
 lex_init(struct parse *l, char *filename,
-    void (*tokcb)(void *, unsigned, unsigned long), void *tokarg)
+    void (*tokcb)(void *, unsigned, size_t), void *tokarg)
 {
 	l->lstate = LEX_ANY;
 	l->tokcb = tokcb;
@@ -266,7 +266,7 @@ lex_done(struct parse *l)
 }
 
 size_t
-lex_tokfmt(char *buf, size_t bufsz, unsigned id, unsigned long val)
+lex_tokfmt(char *buf, size_t bufsz, unsigned id, size_t val)
 {
 	unsigned i;
 
@@ -290,7 +290,7 @@ lex_tokfmt(char *buf, size_t bufsz, unsigned id, unsigned long val)
 	case TOK_IDENT:
 		return snprintf(buf, bufsz, "@%s", (char *)val);
 	case TOK_NUM:
-		return snprintf(buf, bufsz, "@%lu", val);
+		return snprintf(buf, bufsz, "@%zu", val);
 	case TOK_STRING:
 		return snprintf(buf, bufsz, "\"%s\"", (char *)val);
 	default:
@@ -299,7 +299,7 @@ lex_tokfmt(char *buf, size_t bufsz, unsigned id, unsigned long val)
 }
 
 void
-lex_toklog(unsigned id, unsigned long val)
+lex_toklog(unsigned id, size_t val)
 {
 	char buf[64];
 
@@ -316,7 +316,7 @@ lex_err(struct parse *l, char *msg)
 }
 
 void
-lex_found(struct parse *l, unsigned id, unsigned long val)
+lex_found(struct parse *l, unsigned id, size_t val)
 {
 	l->lstate = LEX_ANY;
 	l->tokcb(l->tokarg, id, val);
@@ -475,7 +475,7 @@ lex_handle(struct parse *l, int c)
 			l->buf[l->used] = '\0';
 			for (i = 0;; i++) {
 				if (i == LEX_NKW) {
-					lex_found(l, TOK_IDENT, (unsigned long)l->buf);
+					lex_found(l, TOK_IDENT, (size_t)l->buf);
 					break;
 				}
 				if (strcmp(lex_kw[i].str, l->buf) == 0) {
@@ -487,7 +487,7 @@ lex_handle(struct parse *l, int c)
 		case LEX_STRING:
 			if (IS_QUOTE(c)) {
 				l->buf[l->used] = '\0';
-				lex_found(l, TOK_STRING, (unsigned long)l->buf);
+				lex_found(l, TOK_STRING, (size_t)l->buf);
 				return;
 			}
 			if (!IS_PRINTABLE(c)) {
@@ -517,6 +517,7 @@ lex_handle(struct parse *l, int c)
 				lex_err(l, "bad operator");
 				break;
 			}
+
 			break;
 		default:
 			logx(1, "%s: bad state", __func__);
@@ -630,7 +631,7 @@ parse_log(struct parse *p)
  * process the given token
  */
 void
-parse_cb(void *arg, unsigned id, unsigned long val)
+parse_cb(void *arg, unsigned id, size_t val)
 {
 	struct parse *p = (struct parse *)arg;
 	struct node_vmt *vmt;

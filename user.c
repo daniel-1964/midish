@@ -297,7 +297,7 @@ exec_lookupev(struct exec *o, char *name, struct ev *ev, int input)
 		} else if (d == NULL ||
 		    d->type != DATA_LONG ||
 		    d->val.num < 0 ||
-		    d->val.num > evinfo[ev->cmd].v0_max) {
+		    (unsigned long)(d->val.num) > evinfo[ev->cmd].v0_max) {
 			logx(1, "bad v0 in event spec");
 			return 0;
 		} else
@@ -313,7 +313,7 @@ exec_lookupev(struct exec *o, char *name, struct ev *ev, int input)
 		if (d == NULL ||
 		    d->type != DATA_LONG ||
 		    d->val.num < 0 ||
-		    d->val.num > evinfo[ev->cmd].v1_max) {
+		    (unsigned long)(d->val.num) > evinfo[ev->cmd].v1_max) {
 			logx(1, "bad v1 in event spec");
 			return 0;
 		}
@@ -582,7 +582,7 @@ unsigned
 exec_lookupval(struct exec *o, char *n, unsigned isfine, unsigned *r)
 {
 	struct var *arg;
-	unsigned max;
+	int max;
 
 	arg = exec_varlookup(o, n);
 	if (!arg) {
@@ -662,7 +662,7 @@ unsigned
 data_getrange(struct data *d, unsigned min, unsigned max,
     unsigned *rlo, unsigned *rhi)
 {
-	long lo, hi;
+	unsigned long lo, hi;
 
     	if (d->type == DATA_LONG) {
 		lo = hi = d->val.num;
