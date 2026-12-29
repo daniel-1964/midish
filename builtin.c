@@ -137,6 +137,9 @@ blt_debug(struct exec *o, struct data **r)
 	extern unsigned filt_debug, mididev_debug, mux_debug, mixout_debug,
 	    norm_debug, pool_debug, song_debug,
 	    timo_debug;
+#ifdef USE_WINMM
+	extern unsigned winmm_debug;
+#endif
 	char *flag;
 	long value;
 
@@ -160,6 +163,10 @@ blt_debug(struct exec *o, struct data **r)
 		song_debug = value;
 	} else if (str_eq(flag, "timo")) {
 		timo_debug = value;
+#ifdef USE_WINMM
+	} else if (str_eq(flag, "winmm")) {
+		winmm_debug = value;
+#endif
 	} else {
 		cons_errs(o->procname, "unknuwn debug-flag");
 		return 0;
@@ -3671,6 +3678,12 @@ blt_dinfo(struct exec *o, struct data **r)
 	textout_putstr(tout, "devnum ");
 	textout_putlong(tout, unit);
 	textout_putstr(tout, "\n");
+
+	if (dev->path != NULL) {
+		textout_putstr(tout, "path ");
+		textout_putstr(tout, dev->path);
+		textout_putstr(tout, "\n");
+	}
 
 	if (mididev_mtcsrc == dev) {
 		textout_putstr(tout, "mtcrx\t\t\t# master MTC source\n");

@@ -167,7 +167,11 @@ void
 panic(void)
 {
 	log_flush();
+#ifdef _WIN32
+	raise(SIGABRT);
+#else
 	(void)kill(getpid(), SIGABRT);
+#endif
 	_exit(1);
 }
 

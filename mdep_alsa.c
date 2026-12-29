@@ -32,7 +32,6 @@ struct alsa {
 	struct mididev mididev;		/* device stuff */
 	snd_seq_t *seq_handle;		/* sequencer connection */
 	int port;			/* port id of midish endpoint */
-	char *path;			/* e.g. "128:0", translated in dst */
 	snd_midi_event_t *iparser;	/* midi input event parser */
 	snd_midi_event_t *oparser;	/* midi output event parser */
 	int nfds;
@@ -81,7 +80,7 @@ alsa_new(char *path, unsigned mode)
 
 	dev = xmalloc(sizeof(struct alsa), "alsa");
 	mididev_init(&dev->mididev, &alsa_ops, mode);
-	dev->path = (path != NULL) ? str_new(path) : NULL;
+	dev->mididev.path = (path != NULL) ? str_new(path) : NULL;
 	dev->seq_handle = NULL;
 	dev->port = -1;
 	dev->iparser = NULL;
@@ -95,8 +94,8 @@ alsa_del(struct mididev *addr)
 	struct alsa *dev = (struct alsa *)addr;
 
 	mididev_done(&dev->mididev);
-	if (dev->path)
-		str_delete(dev->path);
+	if (dev->mididev.path)
+		str_delete(dev->mididev.path);
 	xfree(dev);
 }
 
@@ -130,12 +129,12 @@ alsa_open(struct mididev *addr)
 	mode = 0;
 	if (dev->mididev.mode & MIDIDEV_MODE_IN) {
 		mode |= SND_SEQ_PORT_CAP_WRITE;
-		if (dev->path == NULL)
+		if (dev->mididev.path == NULL)
 			mode |= SND_SEQ_PORT_CAP_SUBS_WRITE;
 	}
 	if (dev->mididev.mode & MIDIDEV_MODE_OUT) {
 		mode |= SND_SEQ_PORT_CAP_READ;
-		if (dev->path == NULL)
+		if (dev->mididev.path == NULL)
 			mode |= SND_SEQ_PORT_CAP_SUBS_READ;
 	}
 	if (dev->mididev.mode == (MIDIDEV_MODE_IN | MIDIDEV_MODE_OUT))
@@ -171,9 +170,9 @@ alsa_open(struct mididev *addr)
 	/*
 	 * if destination is specified, connect the port
 	 */
-	if (dev->path != NULL) {
+	if (dev->mididev.path != NULL) {
 		if (snd_seq_parse_address(dev->seq_handle, &dst,
-			dev->path) < 0) {
+			dev->mididev.path) < 0) {
 			log_puts("alsa_open: couldn't parse alsa port\n");
 			dev->mididev.eof = 1;
 			return;

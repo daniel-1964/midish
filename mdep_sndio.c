@@ -24,7 +24,6 @@
 struct sndio {
 	struct mididev mididev;		/* device stuff */
 	struct mio_hdl *hdl;		/* sndio handle */
-	char *path;			/* eg. "/dev/rmidi3" */
 };
 
 void	 sndio_open(struct mididev *);
@@ -58,7 +57,7 @@ sndio_new(char *path, unsigned mode)
 	}
 	dev = xmalloc(sizeof(struct sndio), "sndio");
 	mididev_init(&dev->mididev, &sndio_ops, mode);
-	dev->path = str_new(path);
+	dev->mididev.path = str_new(path);
 	return (struct mididev *)&dev->mididev;
 }
 
@@ -68,7 +67,7 @@ sndio_del(struct mididev *addr)
 	struct sndio *dev = (struct sndio *)addr;
 
 	mididev_done(&dev->mididev);
-	str_delete(dev->path);
+	str_delete(dev->mididev.path);
 	xfree(dev);
 }
 
@@ -82,10 +81,10 @@ sndio_open(struct mididev *addr)
 		mode |= MIO_OUT;
 	if (dev->mididev.mode & MIDIDEV_MODE_IN)
 		mode |= MIO_IN;
-	dev->hdl = mio_open(dev->path, mode, 0);
+	dev->hdl = mio_open(dev->mididev.path, mode, 0);
 	if (dev->hdl == NULL) {
 		log_puts("sndio_open: ");
-		log_puts(dev->path);
+		log_puts(dev->mididev.path);
 		log_puts(": failed to open device\n");
 		dev->mididev.eof = 1;
 		return;
@@ -112,7 +111,7 @@ sndio_read(struct mididev *addr, unsigned char *buf, unsigned count)
 	res = mio_read(dev->hdl, buf, count);
 	if (res == 0 && mio_eof(dev->hdl)) {
 		log_puts("sndio_read: ");
-		log_puts(dev->path);
+		log_puts(dev->mididev.path);
 		log_puts(": read failed\n");
 		dev->mididev.eof = 1;
 		return 0;
@@ -129,7 +128,7 @@ sndio_write(struct mididev *addr, unsigned char *buf, unsigned count)
 	res = mio_write(dev->hdl, buf, count);
 	if (res < count) {
 		log_puts("sndio_write: ");
-		log_puts(dev->path);
+		log_puts(dev->mididev.path);
 		log_puts(": short write\n");
 		dev->mididev.eof = 1;
 		return 0;
