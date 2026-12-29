@@ -268,13 +268,16 @@ A MIDI sound module and a MIDI keyboard
 (without any MIDI devices midish will be probably useless).
 
 <li>
-A POSIX unix-like operating system with raw, ALSA or sndio MIDI support.
+A supported operating system: OpenBSD with sndio, Linux with ALSA or
+raw MIDI, other POSIX unix-like systems with raw MIDI, or
+Microsoft Windows 10+ with WinMM.
 
 <li>
-Basic development tools (C complier, make utility, etc)
+Basic development tools (C compiler, make utility, etc)
 
 <li>
-The ALSA or sndio libraries on Linux and OpenBSD respectively.
+The ALSA or sndio libraries on Linux and OpenBSD respectively
+(WinMM is included with Microsoft Windows).
 
 </ul>
 
@@ -308,7 +311,8 @@ defaults.
 
 <p>
 On Linux systems it will use ALSA devices, on OpenBSD
-it will use sndio(7) devices and on other systems
+it will use sndio(7) devices, on Windows systems
+it will use WinMM, and on other systems
 it will use raw MIDI devices.
 
 Binaries, scripts, examples and documentation will be installed
@@ -353,12 +357,26 @@ dnew 0 "28:0" rw
 dnew 0 "FLUID Synth (qsynth)" wo 
 </pre>
 
-on OpenBSD, the following formats are accepted:
+On OpenBSD, the following formats are accepted:
 <pre>
 dnew 0 "rmidi/3" rw
 dnew 0 "midithru/0" rw
 dnew 0 "snd/0" rw
 </pre>
+
+On Windows, the following formats are accepted:
+<pre>
+dnew 0 "" wo
+dnew 0 "0" wo
+dnew 0 "Microsoft GS" wo
+dnew 0 "0" ro
+</pre>
+
+<b>Note:</b>
+
+Windows does not support rw mode.
+Open two devices, one for input and one for output, and
+join them with the <a href="#func_fmap">fmap</a> function.
 
 see next section for details.
 </ol>
@@ -612,7 +630,7 @@ dnew 1 "32:0" ro                # attach the keyboard as dev number 1
 </pre>
 
 <p>
-Alsa also accepts client names, instead of client numbers,
+ALSA also accepts client names, instead of client numbers,
 ex:
 
 <pre>
@@ -620,13 +638,48 @@ dnew 0 "FLUID Synth (qsynth)" wo
 </pre>
 
 <p>
-If you're using OpenBSD, insted of /dev/rmidi3 and /dev/rmidi4,
+If you're using OpenBSD, instead of /dev/rmidi3 and /dev/rmidi4,
 use the sndio(7) port names:
 
 <pre>
 dnew 0 "rmidi/3" wo             # attach the module as dev number 0
 dnew 1 "rmidi/4" ro             # attach the keyboard as dev number 1
 </pre>
+
+<p>
+If you're using Windows, instead of /dev/rmidi3 and /dev/rmidi4,
+use WinMM port numbers or device names:
+
+<pre>
+dnew 0 "0" wo                                          # attach the module as dev number 0
+dnew 1 "1" ro                                          # attach the keyboard as dev number 1
+dnew 0 "Microsoft GS" wo                               # attach the module as "Microsoft GS MIDI Synth"
+dnew 1 "MIDISPORT 2x2 Anniversary In B" ro             # attach the keyboard as "MIDISPORT 2x2 Anniversary In B"
+dnew 1 "MIDISPORT" ro                                  # attach the keyboard as first MIDISPORT interface
+</pre>
+
+<b>Note:</b>
+
+<ul>
+
+<li>
+Windows does not support rw mode. Open two devices,
+one for input and one for output, then join them
+with the <a href="#func_fmap">fmap</a> function.
+
+<li>
+To find the WinMM port numbers, enable the WinMM debug flag before
+opening the first device; midish then lists the available input and
+output ports:
+
+<pre>
+send EOF character (control-D) to quit
+[0000:00]&gt; debug winmm 1                   # enable WinMM debug messages
+[0000:00]&gt; dnew 0 "" wo                      # open a new device
+[0000:00]&gt;                                   # EOF (control-D) to quit
+</pre>
+
+</ul>
 
 <p>
 The following session shows how to record a simple
@@ -677,6 +730,9 @@ consume events midish sends to it.
 <p>
 If you're using OpenBSD, then use sndio(7) port names (hardware ports,
 software MIDI thru boxes, aucat(1) control devices).
+
+<p>
+If you're using Windows, use WinMM port numbers or device names.
 
 <p>
 <b>Note:</b>
@@ -3877,7 +3933,7 @@ return the list of attached devices
 attach MIDI device ``filename'' as
 device number ``devnum''; ``filename''
 is a quoted string. The ``mode'' argument
-is the name of the mode, it can be on if the following:
+is the name of the mode, it can be one of the following:
 
 <ul>
 
@@ -3901,6 +3957,41 @@ If ``nil'' is given instead of the path, then the port is not
 connected to any existing port; this allows other ALSA sequencer
 clients to subscribe to it and to provide events to midish or to
 consume events midish sends to it.
+
+<p>
+If midish is configured to use WinMM (default on Windows) then
+``filename'' should contain a WinMM port number or device name:
+
+<pre>
+dnew 0 "0" wo                                          # attach the module as dev number 0
+dnew 1 "1" ro                                          # attach the keyboard as dev number 1
+dnew 0 "Microsoft GS" wo                               # attach the module as "Microsoft GS MIDI Synth"
+dnew 1 "MIDISPORT 2x2 Anniversary In B" ro             # attach the keyboard as "MIDISPORT 2x2 Anniversary In B"
+dnew 1 "MIDISPORT" ro                                  # attach the keyboard as first MIDISPORT interface
+</pre>
+
+<b>Note:</b>
+
+<ul>
+
+<li>
+Windows does not support rw mode. Open two devices,
+one for input and one for output, then join them
+with the <a href="#func_fmap">fmap</a> function.
+
+<li>
+To find the WinMM port numbers, enable the WinMM debug flag before
+opening the first device; midish then lists the available input and
+output ports:
+
+<pre>
+send EOF character (control-D) to quit
+[0000:00]&gt; debug winmm 1                   # enable WinMM debug messages
+[0000:00]&gt; dnew 0 "" wo                      # open a new device
+[0000:00]&gt;                                   # EOF (control-D) to quit
+</pre>
+
+</ul>
 
 <dt><a name="func_ddel">ddel devnum</a>
 

@@ -738,7 +738,7 @@ struct help help_list[] = {
 	"dnew devnum path mode\n"
 	"\n"
 	"Add the given MIDI device number, with the given path and mode. "
-	"The mode may be on if the following:\n"
+	"The mode may be one of the following:\n"
 	"    ro - read-only, for input only devices\n"
 	"    wo - write-only, for output only devices\n"
 	"    rw - read and write.\n"
@@ -747,9 +747,19 @@ struct help help_list[] = {
 	"then the device path is the ALSA sequencer port, as "
 	"listed by the aseqdump linux command (ex. 28:0). "
 	"If nil is given instead of the path, then the port is not "
-	"connected to any existing port}, this allows other ALSA sequencer "
+	"connected to any existing port; this allows other ALSA sequencer "
 	"clients to subscribe to it and to provide events to midish or to "
-	"consume events midish sends to the port."},
+	"consume events midish sends to the port.\n"
+	"\n"
+	"If midish is configured to use sndio (default on OpenBSD) or raw "
+	"MIDI devices, then the path is a device name (ex. rmidi/3 or "
+	"/dev/rmidi3).\n"
+	"\n"
+	"If midish is configured to use WinMM (default on Windows) then "
+	"the path is a WinMM port number or device name (ex. 0 or "
+	"\"Microsoft GS\"). WinMM does not support rw mode: open two "
+	"devices, one ro and one wo, and join them with the fmap "
+	"function."},
 
 	{"ddel",
 	"ddel devnum\n"
@@ -956,6 +966,9 @@ struct help help_list[] = {
 	"    pool - show pool usage on exit\n"
 	"    song - show start/stop events\n"
 	"    timo - show timer internal errors\n"
+#ifdef USE_WINMM
+	"    winmm - show Windows Multimedia (WinMM) internal messages\n"
+#endif
 	"    mem - show memory usage"},
 
 	{"version",

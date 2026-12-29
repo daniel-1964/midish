@@ -29,7 +29,12 @@
 extern "C" {
 #endif
 
+#ifdef _WIN32
+/* snfmt() supports C99 length modifiers such as 'z', unlike MSVCRT printf */
+void log_do(const char *, ...) __attribute__((__format__ (gnu_printf, 1, 2)));
+#else
 void log_do(const char *, ...) __attribute__((__format__ (printf, 1, 2)));
+#endif
 void panic(void);
 void log_flush(void);
 
