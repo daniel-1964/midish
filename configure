@@ -119,7 +119,7 @@ elif [ $alsa = yes ]; then
 	alsa_ldadd="-lasound"
 elif [ $winmm = yes ]; then
 	defs="$defs -DUSE_WINMM"
-	winmm_ldadd="-lwinmm"
+	winmm_ldadd="-lwinmm -lole32"
 else
 	defs="$defs -DUSE_RAW"
 fi

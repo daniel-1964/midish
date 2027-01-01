@@ -62,6 +62,7 @@
 #include <sys/time.h>
 #include <windows.h>
 #include <mmsystem.h>
+#include <objbase.h>
 
 #include "utils.h"
 #include "cons.h"
@@ -242,6 +243,7 @@ typedef struct midiwinmm_struct {
  * ==============================================================================
  */
 BOOL winmm_inited = FALSE;
+static BOOL winmm_com_inited = FALSE;
 MIDIINCAPS *midi_in_caps = NULL;
 MIDIINCAPS midi_in_mapper_caps;
 winmm_input_buffer *midi_in_buffers;
@@ -1374,8 +1376,12 @@ winmm_input_buffers_cleanup(void)
 			}
 			xfree(midi_in_buffers);
 		}
-		winmm_inited = FALSE;
 	}
+	if (winmm_com_inited) {
+		CoUninitialize();
+		winmm_com_inited = FALSE;
+	}
+	winmm_inited = FALSE;
 }
 
 static void
@@ -1383,6 +1389,19 @@ winmm_input_buffers_startup(void)
 {
         if (!winmm_inited) {
                 int i;
+                /*
+                 * The Microsoft GS Wavetable Synth is implemented through
+                 * COM/DirectMusic, so COM must be initialized on this
+                 * thread before enumerating or opening WinMM devices.
+                 */
+                /* DirectMusic (used by the GS synth) requires STA COM. */
+                HRESULT hr = CoInitialize(NULL);
+                if (hr == S_OK || hr == S_FALSE) {
+                        winmm_com_inited = TRUE;
+                } else if (winmm_debug) {
+                        logx(1, "winmm: CoInitialize failed (0x%lx)\n",
+                            (unsigned long)hr);
+                }
                 winmm_general_inputs();
                 winmm_general_outputs();
                 if (midi_num_inputs > 0) {
