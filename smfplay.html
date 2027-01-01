@@ -1,0 +1,178 @@
+<!-- Creator     : groff version 1.25.0 -->
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+"http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<meta name="generator" content="groff -Thtml, see www.gnu.org">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="Content-Style" content="text/css">
+<style type="text/css">
+       p       { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       pre     { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       table   { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       h1      { text-align: center }
+       body    { max-width: 80ch; margin-left: auto; margin-right: auto; padding: 1em; }
+       img     { max-width: 100%; height: auto; }
+         .code-display { display: block; font-family: monospace; }
+         .code-display p { margin-top: 0; margin-bottom: 0; }
+</style>
+<title>smfplay(1)</title>
+</head>
+<body>
+<p><a href="manual.html">User's manual</a> | <a href="midish.html">midish(1)</a> | <a href="smfplay.html">smfplay(1)</a> | <a href="smfrec.html">smfrec(1)</a></p>
+
+<hr>
+
+
+<p><i>SMFPLAY</i>(1) General Commands Manual
+<i>SMFPLAY</i>(1)</p>
+
+<p style="margin-top: 1em"><b>NAME</b></p>
+
+<p style="margin-left:6%;"><b>smfplay</b> &mdash; play a
+standard MIDI file</p>
+
+<p style="margin-top: 1em"><b>SYNOPSIS</b></p>
+
+<p style="margin-left:16%;"><b>smfplay</b> [<b>-mxy</b>]
+[<b>-g&nbsp;</b><i>measure</i>]
+[<b>-d&nbsp;</b><i>devname</i>]
+[<b>-i&nbsp;</b><i>devname</i>] midifile</p>
+
+<p style="margin-top: 1em"><b>DESCRIPTION</b></p>
+
+<p style="margin-left:6%;">The <b>smfplay</b> utility plays
+a MIDI file. While playing, it can route events</p>
+
+<p>from one <i>midi</i>(4)
+device to another. To stop performance, send an
+interrupt</p>
+
+<p>signal to <b>smfplay</b> (for instance by pressing
+control ˆC on the terminal).</p>
+
+<p>The options are as follows:</p>
+
+<p style="margin-top: 1em"><b>-m</b></p>
+
+<p style="margin-left:23%; margin-top: 1em">Use metronome.
+The metronome will follow tempo changes and</p>
+
+<p>time signature changes in the midi file.</p>
+
+<p style="margin-top: 1em"><b>-x</b></p>
+
+<p style="margin-left:23%; margin-top: 1em">Synchronise to
+an external <i>midi</i>(4)
+device. If the <b>-i</b> flag is</p>
+
+<p>used then playback will be synchronised to the input
+device</p>
+
+<p>else it will be synchronised to the default device.</p>
+
+<p style="margin-top: 1em"><b>-y</b></p>
+
+<p style="margin-left:23%; margin-top: 1em">Send midi
+timing information to the default device. Useful if</p>
+
+<p>the output device is a slave MIDI sequencer.</p>
+
+<p style="margin-top: 1em"><b>-g</b> <i>measure</i></p>
+
+<p style="margin-left:23%; margin-top: 1em">Start playback
+at the given measure number.</p>
+
+<p style="margin-top: 1em"><b>-d</b> <i>filename</i></p>
+
+<p style="margin-left:23%; margin-top: 1em">Default
+<i>midi</i>(4) device on which
+to play the midi file. If not</p>
+
+<p>specified, the content of the <i>MIDIDEV</i> environment
+variable</p>
+
+<p>will be used instead.</p>
+
+<p style="margin-top: 1em"><b>-i</b> <i>filename</i></p>
+
+<p style="margin-left:23%; margin-top: 1em">Alternate input
+<i>midi</i>(4) device. Voice
+events (notes,</p>
+
+<p>controllers, etc) received on the input device will be
+sent</p>
+
+<p>as-is to the default device. Without this flag, the
+default</p>
+
+<p>device will be used for input.</p>
+
+<p style="margin-left:6%; margin-top: 1em">The
+<b>smfplay</b> utility is an interface to
+<a href="midish.html"><i>midish</i>(1)</a>. If more
+specific</p>
+
+<p>features are needed, the user may consider using
+<a href="midish.html"><i>midish</i>(1)</a>.</p>
+
+<p style="margin-top: 1em"><b>EXAMPLES</b></p>
+
+<p style="margin-left:6%;">The following will play
+<i>mysong.mid</i> on device <i>/dev/rmidi4</i> and will
+use</p>
+
+<p>metronome.</p>
+
+<p style="margin-left:14%; margin-top: 1em"><b>$ smfplay -m
+-d /dev/rmidi4 mysong.mid</b></p>
+
+<p style="margin-left:6%; margin-top: 1em">On Windows,
+device names are WinMM port numbers or device name
+substrings</p>
+
+<p>(see
+<a href="midish.html"><i>midish</i>(1)</a>):</p>
+
+<p style="margin-left:14%; margin-top: 1em"><b>C:\&gt;
+smfplay.bat -m -d Microsoft GS mysong.mid</b></p>
+
+<p style="margin-top: 1em"><b>WINDOWS NOTES</b></p>
+
+<p style="margin-left:6%;">On Windows, <b>smfplay</b> is
+provided as <i>smfplay.bat</i> (for cmd.exe) and</p>
+
+<p><i>smfplay.ps1</i> (for PowerShell), in addition to the
+POSIX shell script. Both</p>
+
+<p>understand the same options and require
+<i>midish.exe</i> to be in <i>PATH</i>.</p>
+
+<p style="margin-top: 1em">The <b>-d</b> and <b>-i</b>
+options accept WinMM port numbers (for example
+&quot;0&quot;) or</p>
+
+<p>substrings of the device names listed by Windows (for
+example &quot;Microsoft</p>
+
+<p>GS&quot;). If <b>-d</b> is omitted, the <i>MIDIDEV</i>
+environment variable is used. Since</p>
+
+<p>WinMM devices are unidirectional, <b>-d</b> and
+<b>-i</b> must refer to distinct devices</p>
+
+<p>when both are given.</p>
+
+<p style="margin-top: 1em">Press Ctrl+C to stop
+playback.</p>
+
+<p style="margin-top: 1em"><b>SEE ALSO</b></p>
+
+
+<p style="margin-left:6%;"><i>midiplay</i>(1),
+<a href="midish.html"><i>midish</i>(1)</a>,
+<a href="smfrec.html"><i>smfrec</i>(1)</a>,
+<i>midi</i>(4)</p>
+<hr>
+</body>
+</html>

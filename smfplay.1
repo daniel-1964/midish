@@ -85,6 +85,45 @@ on device
 and will use metronome.
 .Pp
 .Dl $ smfplay -m -d /dev/rmidi4 mysong.mid
+.Pp
+On Windows, device names are WinMM port numbers or device name
+substrings (see
+.Xr midish 1 ) :
+.Pp
+.Dl C:\e> smfplay.bat -m -d "Microsoft GS" mysong.mid
+.Sh WINDOWS NOTES
+On Windows,
+.Nm
+is provided as
+.Pa smfplay.bat
+(for cmd.exe) and
+.Pa smfplay.ps1
+(for PowerShell), in addition to the POSIX shell script.
+Both understand the same options and require
+.Pa midish.exe
+to be in
+.Ev PATH .
+.Pp
+The
+.Fl d
+and
+.Fl i
+options accept WinMM port numbers (for example
+.Qq 0 )
+or substrings of the device names listed by Windows (for example
+.Qq Microsoft GS ) .
+If
+.Fl d
+is omitted, the
+.Ev MIDIDEV
+environment variable is used.
+Since WinMM devices are unidirectional,
+.Fl d
+and
+.Fl i
+must refer to distinct devices when both are given.
+.Pp
+Press Ctrl+C to stop playback.
 .Sh SEE ALSO
 .Xr midiplay 1 ,
 .Xr midish 1 ,

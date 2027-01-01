@@ -71,13 +71,66 @@ For further information about the syntax of
 .Nm
 refer to the
 .Dq Midish user's manual .
+.Sh WINDOWS NOTES
+On Windows,
+.Nm
+uses the WinMM MIDI backend.
+.Pp
+Device names passed to the
+.Ic dnew
+command are WinMM port numbers (such as
+.Qq 0
+or
+.Qq 1 )
+or substrings of the device names listed by Windows, for instance
+.Qq Microsoft GS
+for the Microsoft GS Wavetable Synth.
+An empty string
+.Qq ""
+selects the default output device.
+.Pp
+WinMM does not support bidirectional
+.Ql rw
+devices: open two devices, one with
+.Ql wo
+and one with
+.Ql ro ,
+then route events between them with
+.Ic fmap .
+To list the available input and output ports, enable WinMM debugging
+before opening a device:
+.Bd -literal -offset indent
+debug winmm 1
+dnew 0 "" wo
+.Ed
+.Pp
+The Microsoft GS Wavetable Synth relies on COM/DirectMusic; COM is
+initialized automatically by
+.Nm .
+.Pp
+The
+.Xr smfplay 1
+and
+.Xr smfrec 1
+wrappers are also shipped as
+.Pa .bat
+and
+.Pa .ps1
+scripts for cmd.exe and PowerShell.
 .Sh FILES
-.Bl -tag -width "$HOME/.midishrc" -compact
+.Bl -tag -width "%USERPROFILE%/.midishrc" -compact
 .It Pa "$HOME/.midishrc"
-startup script
+startup script (Unix and MinGW; on Windows
+.Ev HOME
+falls back to
+.Ev USERPROFILE )
 .It Pa "/etc/midishrc"
-startup script (if
+startup script (Unix, if
 .Pa "$HOME/.midishrc"
+doesn't exist)
+.It Pa "<midish.exe directory>\emidishrc"
+startup script (Windows, if
+.Pa "%USERPROFILE%\e.midishrc"
 doesn't exist)
 .El
 .Sh SEE ALSO

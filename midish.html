@@ -1,0 +1,197 @@
+<!-- Creator     : groff version 1.25.0 -->
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+"http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<meta name="generator" content="groff -Thtml, see www.gnu.org">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="Content-Style" content="text/css">
+<style type="text/css">
+       p       { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       pre     { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       table   { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       h1      { text-align: center }
+       body    { max-width: 80ch; margin-left: auto; margin-right: auto; padding: 1em; }
+       img     { max-width: 100%; height: auto; }
+         .code-display { display: block; font-family: monospace; }
+         .code-display p { margin-top: 0; margin-bottom: 0; }
+</style>
+<title>midish(1)</title>
+</head>
+<body>
+<p><a href="manual.html">User's manual</a> | <a href="midish.html">midish(1)</a> | <a href="smfplay.html">smfplay(1)</a> | <a href="smfrec.html">smfrec(1)</a></p>
+
+<hr>
+
+
+<p><i>MIDISH</i>(1) General Commands Manual
+<i>MIDISH</i>(1)</p>
+
+<p style="margin-top: 1em"><b>NAME</b></p>
+
+<p style="margin-left:6%;"><b>midish</b> &mdash; MIDI
+sequencer and filter</p>
+
+<p style="margin-top: 1em"><b>SYNOPSIS</b></p>
+
+<p style="margin-left:15%;"><b>midish</b> [<b>-bhv</b>]</p>
+
+<p style="margin-top: 1em"><b>DESCRIPTION</b></p>
+
+<p style="margin-left:6%;">Midish is a MIDI
+sequencer/filter implemented as an interactive</p>
+
+<p>command-line interpreter. It supports:</p>
+
+<p style="margin-top: 1em"><b>&bull;</b></p>
+
+<p style="margin-left:19%;">Multiple MIDI devices
+handling</p>
+
+<p><b>&bull;</b></p>
+
+<p style="margin-left:19%;">Synchronisation to external
+MIDI devices</p>
+
+<p><b>&bull;</b></p>
+
+<p style="margin-left:19%;">Filtering/routing (controller
+mapping, keyboard splitting, ...)</p>
+
+<p><b>&bull;</b></p>
+
+<p style="margin-left:19%;">Track recording, editing,
+quantisation</p>
+
+<p><b>&bull;</b></p>
+
+<p style="margin-left:19%;">Import and export of standard
+MIDI files</p>
+
+<p><b>&bull;</b></p>
+
+<p style="margin-left:19%;">Tempo and time-signature
+changes, user configurable metronome</p>
+
+<p><b>&bull;</b></p>
+
+<p style="margin-left:19%;">System exclusive messages
+handling</p>
+
+<p style="margin-left:6%; margin-top: 1em">The options are
+as follows:</p>
+
+<p style="margin-top: 1em"><b>-b</b></p>
+
+<p style="margin-left:16%; margin-top: 1em">Do not process
+<i>$HOME/.midishrc</i> or <i>/etc/midishrc</i> and stop on
+the</p>
+
+<p>first error on the standard input. Useful for
+scripting.</p>
+
+<p style="margin-top: 1em"><b>-h</b></p>
+
+<p style="margin-left:16%; margin-top: 1em">Print usage
+information.</p>
+
+<p style="margin-top: 1em"><b>-v</b></p>
+
+<p style="margin-left:16%; margin-top: 1em">Print
+additional info before each line of input, useful to</p>
+
+<p>front-ends and for debugging.</p>
+
+<p style="margin-left:6%; margin-top: 1em">Once midish
+started, the interpreter processes the
+<i>$HOME/.midishrc</i> file (or</p>
+
+<p><i>/etc/midishrc</i> if the latter doesn&rsquo;t exist)
+and starts prompting for</p>
+
+<p>commands. For further information about the syntax of
+<b>midish</b> refer to the</p>
+
+<p>&ldquo;Midish user&rsquo;s manual&rdquo;.</p>
+
+<p style="margin-top: 1em"><b>WINDOWS NOTES</b></p>
+
+<p style="margin-left:6%;">On Windows, <b>midish</b> uses
+the WinMM MIDI backend.</p>
+
+<p style="margin-top: 1em">Device names passed to the
+<b>dnew</b> command are WinMM port numbers (such as
+&quot;0&quot;</p>
+
+<p>or &quot;1&quot;) or substrings of the device names
+listed by Windows, for instance</p>
+
+<p>&quot;Microsoft GS&quot; for the Microsoft GS Wavetable
+Synth. An empty string &quot;&quot;</p>
+
+<p>selects the default output device.</p>
+
+<p style="margin-top: 1em">WinMM does not support
+bidirectional &lsquo;rw&rsquo; devices: open two devices,
+one</p>
+
+<p>with &lsquo;wo&rsquo; and one with &lsquo;ro&rsquo;,
+then route events between them with <b>fmap</b>. To</p>
+
+<p>list the available input and output ports, enable WinMM
+debugging before</p>
+
+<p>opening a device:</p>
+
+<p style="margin-left:14%; margin-top: 1em">debug winmm
+1</p>
+
+<p>dnew 0 &quot;&quot; wo</p>
+
+<p style="margin-left:6%; margin-top: 1em">The Microsoft GS
+Wavetable Synth relies on COM/DirectMusic; COM is</p>
+
+<p>initialized automatically by <b>midish</b>.</p>
+
+<p style="margin-top: 1em">The
+<a href="smfplay.html"><i>smfplay</i>(1)</a> and
+<a href="smfrec.html"><i>smfrec</i>(1)</a> wrappers are
+also shipped as <i>.bat</i> and <i>.ps1</i></p>
+
+<p>scripts for cmd.exe and PowerShell.</p>
+
+<p style="margin-top: 1em"><b>FILES</b></p>
+
+<p><i>$HOME/.midishrc</i></p>
+
+<p style="margin-left:38%; margin-top: 1em">startup script
+(Unix and MinGW; on Windows <i>HOME</i></p>
+
+<p>falls back to <i>USERPROFILE</i>)</p>
+
+<p><i>/etc/midishrc</i></p>
+
+<p style="margin-left:38%; margin-top: 1em">startup script
+(Unix, if <i>$HOME/.midishrc</i> doesn&rsquo;t</p>
+
+<p>exist)</p>
+
+<p><i>&lt;midish.exe directory&gt;\midishrc</i></p>
+
+<p style="margin-left:38%;">startup script (Windows, if</p>
+
+<p><i>%USERPROFILE%\.midishrc</i> doesn&rsquo;t exist)</p>
+
+<p style="margin-top: 1em"><b>SEE ALSO</b></p>
+
+
+<p style="margin-left:6%;"><a href="smfplay.html"><i>smfplay</i>(1)</a>,
+<a href="smfrec.html"><i>smfrec</i>(1)</a>,
+<i>midi</i>(4)</p>
+
+
+<p style="margin-top: 1em"><a href="http://www.midish.org/manual.html">User&rsquo;s
+manual and tutorial</a></p>
+<hr>
+</body>
+</html>

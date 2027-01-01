@@ -5,6 +5,7 @@ RT_LDADD = @rt_ldadd@
 ALSA_LDADD = @alsa_ldadd@
 SNDIO_LDADD = @sndio_ldadd@
 WINMM_LDADD = @winmm_ldadd@
+WINMM_SCRIPTS = @winmm_scripts@
 
 #
 # extra -I, -L, and -D options
@@ -28,15 +29,15 @@ all:		midish
 install:	midish
 		mkdir -p ${DESTDIR}${BIN_DIR} ${DESTDIR}${MAN1_DIR} \
 		    ${DESTDIR}${DOC_DIR} ${DESTDIR}${EXAMPLES_DIR}
-		cp midish smfplay smfrec ${DESTDIR}${BIN_DIR}
+		cp midish smfplay smfrec ${WINMM_SCRIPTS} ${DESTDIR}${BIN_DIR}
 		cp midish.1 smfplay.1 smfrec.1 ${DESTDIR}${MAN1_DIR}
-		cp README.md manual.html ${DESTDIR}${DOC_DIR}
+		cp README.md manual.html midish.html smfplay.html smfrec.html ${DESTDIR}${DOC_DIR}
 		cp midishrc sample.msh ${DESTDIR}${EXAMPLES_DIR}
 
 uninstall:
-		cd ${DESTDIR}${BIN_DIR} && rm -f midish smfplay smfrec
+		cd ${DESTDIR}${BIN_DIR} && rm -f midish smfplay smfrec ${WINMM_SCRIPTS}
 		cd ${DESTDIR}${MAN1_DIR} && rm -f midish.1 smfplay.1 smfrec.1
-		cd ${DESTDIR}${DOC_DIR} && rm -f README.md manual.html
+		cd ${DESTDIR}${DOC_DIR} && rm -f README.md manual.html midish.html smfplay.html smfrec.html
 		cd ${DESTDIR}${EXAMPLES_DIR} && rm -f midishrc sample.msh
 
 check:		midish
