@@ -280,7 +280,7 @@ winmm_general_inputs()
                 return;
         }
         if (winmm_debug) {
-                logx(1, "%s", "winmm: list of input devices:\n");
+                logx(1, "%s", "winmm: list of input devices:");
         }
         for (i = 0; i < midi_num_inputs; i++) {
                 wRtn = midiInGetDevCaps(i, (LPMIDIINCAPS)(&midi_in_caps[i]), sizeof(MIDIINCAPS));
@@ -288,13 +288,11 @@ winmm_general_inputs()
                         char msg[MAXERRORLENGTH];
                         wRtn = midiInGetErrorText(wRtn, msg, MAXERRORLENGTH);
                         assert(wRtn == MMSYSERR_NOERROR);
-                        logx(1, "%s", "winmm: ");
-                        logx(1, "%s", msg);
-                        logx(1, "%s", "\n");
+                        logx(1, "winmm: %s", msg);
                 }
                 else if (winmm_debug) {
                         char msg[STRING_MAX];
-                        snprintf(msg, STRING_MAX, "winmm: %d: %s\n", i, midi_in_caps[i].szPname);
+                        snprintf(msg, STRING_MAX, "winmm: %d: %s", i, midi_in_caps[i].szPname);
                         logx(1, "%s", msg);
                 }
         }
@@ -321,7 +319,7 @@ winmm_general_outputs()
                 return;
         }
         if (winmm_debug) {
-                logx(1, "%s", "winmm: list of output devices:\n");
+                logx(1, "%s", "winmm: list of output devices:");
         }
         for (i = 0; i < midi_num_outputs; i++) {
                 wRtn = midiOutGetDevCaps(i, (LPMIDIOUTCAPS)(&midi_out_caps[i]), sizeof(MIDIOUTCAPS));
@@ -329,13 +327,11 @@ winmm_general_outputs()
                         char msg[MAXERRORLENGTH];
                         wRtn = midiOutGetErrorText(wRtn, msg, MAXERRORLENGTH);
                         assert(wRtn == MMSYSERR_NOERROR);
-                        logx(1, "%s", "winmm: ");
-                        logx(1, "%s", msg);
-                        logx(1, "%s", "\n");
+                        logx(1, "winmm: %s", msg);
                 }
                 else if (winmm_debug) {
                         char msg[STRING_MAX];
-                        snprintf(msg, STRING_MAX, "winmm: %d: %s\n", i, midi_out_caps[i].szPname);
+                        snprintf(msg, STRING_MAX, "winmm: %d: %s", i, midi_out_caps[i].szPname);
                         logx(1, "%s", msg);
                 }
         }
@@ -351,8 +347,6 @@ winmm_log_error(char *str, midiwinmm_node *m)
 {
         char msg[MAXERRORLENGTH];
 
-        logx(1, "%s", str);
-        logx(1, "%s", ": ");
         /*
          * precondition: m != NULL
          */
@@ -381,8 +375,7 @@ winmm_log_error(char *str, midiwinmm_node *m)
                         m->error = MMSYSERR_NOERROR;
                 }
         }
-        logx(1, "%s", msg);
-        logx(1, "%s", "\n");
+        logx(1, "%s: %s", str, msg);
 }
 
 /*
@@ -497,7 +490,7 @@ get_free_output_buffer(midiwinmm_type m)
                  */
                 if (!found && (WaitForSingleObject(m->buffer_signal, 1000) == WAIT_TIMEOUT)) {
                         if (winmm_debug) {
-                                logx(1, "%s", "winmm: get_free_output_buffer() wait timed out after 1000ms\n");
+                                logx(1, "%s", "winmm: get_free_output_buffer() wait timed out after 1000ms");
                         }
                         /*
                          * if we're trying to send a sysex message, maybe the
@@ -614,7 +607,7 @@ winmm_input_buffer_read(int devid, UCHAR *data, size_t bytes)
 			        size - (i * 3),
 				"%02x ", 
 				(UCHAR)data[i]);
-		                strcpy(msg + (3 * i), "\n");
+                msg[3 * i] = 0;
 		logx(1, "%s", msg);
 	}
         return bytes;
@@ -641,7 +634,7 @@ winmm_input_buffer_write(int devid, const UCHAR *data, DWORD dwTimeStamp, size_t
 			        size - (i * 3),
 				"%02x ", 
 				(UCHAR)data[i]);
-		                strcpy(msg + (3 * i), "\n");
+                msg[3 * i] = 0;
 		logx(1, "%s", msg);
 	}
 	EnterCriticalSection(&midi_in_buffers[devid].lock);
@@ -730,7 +723,7 @@ winmm_in_open(midiwinmm_type m, DWORD dwDevice)
 			char msg[STRING_MAX];
 			snprintf(msg, 
 			         STRING_MAX,
-			         "winmm: Created %d input buffers of %d bytes\n",
+			         "winmm: Created %d input buffers of %d bytes",
 			         num_input_buffers,
 			         INPUT_SYSEX_LEN);
 			logx(1, "%s", msg);
@@ -818,7 +811,7 @@ winmm_in_callback(HMIDIIN hMidiIn,    /* midiInput device Handle */
         case MIM_DATA: {
 #ifndef NDEBUG
 		if (winmm_debug) {
-                	logx(1, "%s", "MIM_DATA\n");
+                logx(1, "%s", "MIM_DATA");
 		}
 #endif
                 /*
@@ -845,7 +838,7 @@ winmm_in_callback(HMIDIIN hMidiIn,    /* midiInput device Handle */
                          * but I can't reproduce it. -RBD
                          */
 			if (winmm_debug) {
-                        	logx(1, "%s", "winmm: non-status byte found\n");
+                        logx(1, "%s", "winmm: non-status byte found");
 			}
                 } else {
                         /*
@@ -859,7 +852,7 @@ winmm_in_callback(HMIDIIN hMidiIn,    /* midiInput device Handle */
         case MIM_LONGDATA: {
 #ifndef NDEBUG
 		if (winmm_debug) {
-	                logx(1, "%s", "MIM_LONGDATA\n");
+	                logx(1, "%s", "MIM_LONGDATA");
 		}
 #endif
                 MIDIHDR *lpMidiHdr = (MIDIHDR *) dwParam1;
@@ -903,35 +896,35 @@ winmm_in_callback(HMIDIIN hMidiIn,    /* midiInput device Handle */
         case MIM_OPEN:
 #ifndef NDEBUG
 		if (winmm_debug) {
-	                logx(1, "%s", "MIM_OPEN\n");
+	                logx(1, "%s", "MIM_OPEN");
 		}
 #endif
                 break;
         case MIM_CLOSE:
 #ifndef NDEBUG
 		if (winmm_debug) {
-	                logx(1, "%s", "MIM_CLOSE\n");
+	                logx(1, "%s", "MIM_CLOSE");
 		}
 #endif
                 break;
         case MIM_ERROR:
 #ifndef NDEBUG
 		if (winmm_debug) {
-	                logx(1, "%s", "MIM_ERROR\n");
+	                logx(1, "%s", "MIM_ERROR");
 		}
 #endif
                 break;
         case MIM_LONGERROR:
 #ifndef NDEBUG
 		if (winmm_debug) {
-	                logx(1, "%s", "MIM_LONGERROR\n");
+	                logx(1, "%s", "MIM_LONGERROR");
 		}
 #endif
                 break;
         default:
 #ifndef NDEBUG
 		if (winmm_debug) {
-	                logx(1, "%s", "unexpected\n");
+	                logx(1, "%s", "unexpected");
 		}
 #endif
                 break;
@@ -1035,7 +1028,7 @@ winmm_out_open(midiwinmm_type m, DWORD dwDevice)
 		char msg[STRING_MAX];
 		snprintf(msg, 
 		         STRING_MAX,
-		         "winmm: Created %d output buffers of %d bytes\n",
+		         "winmm: Created %d output buffers of %d bytes",
 		         num_buffers,
 		         output_buffer_len);
 		logx(1, "%s", msg);
@@ -1080,7 +1073,7 @@ winmm_write_flush(midiwinmm_type m)
                          * do not send message
                          */
                         if (winmm_debug) {
-                                logx(1, "%s", "winmm: message not sent\n");
+                                logx(1, "%s", "winmm: message not sent");
                         }
                 } else {
                         /*
@@ -1129,7 +1122,7 @@ winmm_write_short(midiwinmm_type m, winmm_midi_short_msg *event)
                                  "%02x ",
                                  (UCHAR)event->message.bData[i]);
                 }
-                strcpy(msg + (3 * i), "\n");
+                msg[3 * i] = 0;
                 logx(1, "%s", msg);
         }
         rslt = midiOutShortMsg(m->handle.out, event->message.dwData);
@@ -1180,7 +1173,7 @@ winmm_end_sysex(midiwinmm_type m)
                                  "%02x ",
                                  (UCHAR)m->hdr->lpData[i]);
                 }
-                strcpy(msg + (3 * i), "\n");
+                msg[3 * i] = 0;
                 logx(1, "%s", msg);
         }
         rslt = winmm_write_flush(m);
@@ -1245,7 +1238,7 @@ winmm_write_message(midiwinmm_type m,
 			         size - (i * 3),
 			         "%02x ", 
 			         buffer[i]);
-                strcpy(msg + (3 * i), "\n");
+                msg[3 * i] = 0;
                 logx(1, "%s", msg);
         }
         while ((m->error == MMSYSERR_NOERROR) && (written < count)) {
@@ -1315,7 +1308,7 @@ winmm_streamout_callback(HMIDIOUT hmo, UINT wMsg,
         case MOM_DONE: {
 #ifndef NDEBUG
 		if (winmm_debug) {
-                	logx(1, "%s", "MOM_DONE\n");
+                logx(1, "%s", "MOM_DONE");
 		}
 #endif
                 MMRESULT ret = midiOutUnprepareHeader(m->handle.out,
@@ -1328,7 +1321,7 @@ winmm_streamout_callback(HMIDIOUT hmo, UINT wMsg,
         case MOM_OPEN: {
 #ifndef NDEBUG
 		if (winmm_debug) {
-        	        logx(1, "%s", "MOM_OPEN\n");
+                logx(1, "%s", "MOM_OPEN");
 		}
 #endif
                 break;
@@ -1336,7 +1329,7 @@ winmm_streamout_callback(HMIDIOUT hmo, UINT wMsg,
         case MOM_CLOSE: {
 #ifndef NDEBUG
 		if (winmm_debug) {
-	                logx(1, "%s", "MOM_CLOSE\n");
+	                logx(1, "%s", "MOM_CLOSE");
 		}
 #endif
                 break;
@@ -1344,7 +1337,7 @@ winmm_streamout_callback(HMIDIOUT hmo, UINT wMsg,
         default: {
 #ifndef NDEBUG
 		if (winmm_debug) {
-	                logx(1, "%s", "unexpectedE\n");
+	                logx(1, "%s", "unexpectedE");
 		}
 #endif
                 break;
@@ -1399,7 +1392,7 @@ winmm_input_buffers_startup(void)
                 if (hr == S_OK || hr == S_FALSE) {
                         winmm_com_inited = TRUE;
                 } else if (winmm_debug) {
-                        logx(1, "winmm: CoInitialize failed (0x%lx)\n",
+                        logx(1, "winmm: CoInitialize failed (0x%lx)",
                             (unsigned long)hr);
                 }
                 winmm_general_inputs();
@@ -1475,7 +1468,7 @@ winmm_new(char *path, unsigned mode)
 
 	winmm_input_buffers_startup();
         if (mode == (MIDIDEV_MODE_IN | MIDIDEV_MODE_OUT)) {
-                logx(1, "%s", "winmm: rw mode not handled, falling back to wo\n");
+                logx(1, "%s", "winmm: rw mode not handled, falling back to wo");
                 mode = MIDIDEV_MODE_OUT;
         }
         if ((mode == MIDIDEV_MODE_IN) && (midi_num_inputs == 0)) {
@@ -1488,7 +1481,7 @@ winmm_new(char *path, unsigned mode)
         }
         if (path == NULL) {
 		if (winmm_debug) {
-	                logx(1, "%s", "winmm: path is empty, falling back to default device\n");
+	                logx(1, "%s", "winmm: path is empty, falling back to default device");
 		}
                 path = "0";
         }
@@ -1498,7 +1491,7 @@ winmm_new(char *path, unsigned mode)
                 if (isdigit(*path)) {
                         devid = atoi(path);
                         if ((devid < 0) || (devid >= midi_num_inputs)) {
-                                logx(1, "%s", "winmm:: device ID not found, falling back to default device\n");
+                                logx(1, "%s", "winmm:: device ID not found, falling back to default device");
                                 devid = 0;
                         }
                 } else {
@@ -1513,7 +1506,7 @@ winmm_new(char *path, unsigned mode)
                                 }
                         }
                         if (devid == midi_num_inputs) {
-                                logx(1, "%s", "winmm: path not found, falling back to default device\n");
+                                logx(1, "%s", "winmm: path not found, falling back to default device");
                                 devid = 0;
                         }
                 }
@@ -1522,7 +1515,7 @@ winmm_new(char *path, unsigned mode)
                 if (isdigit(*path)) {
                         devid = atoi(path);
                         if ((devid < 0) || (devid >= midi_num_outputs)) {
-                                logx(1, "%s", "winmm: device ID not found, falling back to default device\n");
+                                logx(1, "%s", "winmm: device ID not found, falling back to default device");
                                 devid = 0;
                         }
                 } else {
@@ -1537,7 +1530,7 @@ winmm_new(char *path, unsigned mode)
                                 }
                         }
                         if (devid == midi_num_outputs) {
-                                logx(1, "%s", "winmm: path not found, falling back to default device\n");
+                                logx(1, "%s", "winmm: path not found, falling back to default device");
                                 devid = 0;
                         }
                 }
@@ -1566,7 +1559,7 @@ winmm_open(struct mididev *addr)
         struct winmm *dev = (struct winmm *)addr;
 
         if (dev->internal == NULL) {
-                logx(1, "%s", "winmm_open: internal error\n");
+                logx(1, "%s", "winmm_open: internal error");
                 panic();
                 dev->mididev.eof = 1;
                 return;
@@ -1593,7 +1586,7 @@ winmm_open(struct mididev *addr)
                         return;
                 }
         } else {
-                logx(1, "%s", "winmm_open: not allowed mode\n");
+                logx(1, "%s", "winmm_open: not allowed mode");
                 panic();
                 dev->mididev.eof = 1;
                 return;

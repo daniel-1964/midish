@@ -1144,10 +1144,11 @@ tty_reset(void)
 	DWORD enabled;
 	DWORD disabled;
 	/*
-	 * Firstly set stdin and stdout to binary mode
+	 * Stdin gets raw console input (binary), while stdout stays in text
+	 * mode so that all '\n' from textout/stdio are translated to "\r\n".
 	 */
 	setmode(STDIN_FILENO, O_BINARY);
-	setmode(STDOUT_FILENO, O_BINARY);
+	setmode(STDOUT_FILENO, O_TEXT);
 	enabled = ENABLE_VIRTUAL_TERMINAL_PROCESSING | DISABLE_NEWLINE_AUTO_RETURN;
 	tio.dwOutMode |= enabled;
 	enabled = ENABLE_VIRTUAL_TERMINAL_INPUT;
@@ -1241,7 +1242,12 @@ tty_tputs(int x, int w, char *buf, int len)
 void
 tty_tendl(void)
 {
+#ifdef _WIN32
+	/* stdout is in text mode: '\n' is translated to "\r\n" */
+	tty_toutput("\n", 1);
+#else
 	tty_toutput("\n\r", 2);
+#endif
 	tty_tcursx = 0;
 }
 

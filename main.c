@@ -16,6 +16,9 @@
 
 #include <stdio.h>
 #include <unistd.h>
+#ifdef _WIN32
+#include <fcntl.h>
+#endif
 
 #include "utils.h"
 #include "str.h"
@@ -37,6 +40,15 @@ main(int argc, char **argv)
 {
 	int ch;
 	unsigned exitcode;
+
+#ifdef _WIN32
+	/*
+	 * All text output uses '\n'; in text mode the CRT translates it to
+	 * "\r\n" uniformly for stdout, stderr and text files.
+	 */
+	setmode(STDOUT_FILENO, O_TEXT);
+	setmode(STDERR_FILENO, O_TEXT);
+#endif
 
 	while ((ch = getopt(argc, argv, "bv")) != -1) {
 		switch (ch) {

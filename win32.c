@@ -84,8 +84,7 @@ win32_log_perror(char *str)
                 logx(1, "%s: %s", str, strerror(errno));
         } else {
                 char messageBuffer[256];
-                logx(1, "%s", str);
-                logx(1, "%s", ": ");
+                size_t len;
                 /**
                  * Get the error message, if any.
                  */
@@ -104,8 +103,14 @@ win32_log_perror(char *str)
                                       sizeof(messageBuffer),
                                       NULL);
                 }
-                logx(1, "%s", messageBuffer);
-                logx(1, "%s", "\n");
+                /* FormatMessage() appends CRLF, log_do() adds its own newline */
+                len = strlen(messageBuffer);
+                while (len > 0 &&
+                       (messageBuffer[len - 1] == '\r' ||
+                        messageBuffer[len - 1] == '\n')) {
+                        messageBuffer[--len] = '\0';
+                }
+                logx(1, "%s: %s", str, messageBuffer);
         }
 }
 
